@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Tank Archive</title>
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #e8e9e3;
+            color: #333;
+        }
+
+        header {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: #303c2d;
+            color: white;
+            padding: 25px 10%;
+            align-items: center;
+        }
+
+        nav {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            justify-items: center;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            position: relative;
+            padding-bottom: 4px;
+            transition: color 0.3s ease;
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: 0;
+            left: 0;
+            background-color: #a3b899;
+            transition: width 0.3s ease;
+        }
+
+        nav a:hover {
+            color: #a3b899;
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .banner {
+            background: #414e38;
+            color: white;
+            text-align: center;
+            padding: 70px 20px;
+        }
+
+        .banner h1, .banner p, .banner a {
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
+
+        .banner p {
+            animation-delay: 0.15s;
+            opacity: 0;
+        }
+
+        .banner a {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 12px 25px;
+            background: #303c2d;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            animation-delay: 0.3s;
+            opacity: 0;
+            transition: background 0.3s ease, transform 0.2s ease;
+        }
+
+        .banner a:hover {
+            background: #232c21;
+            transform: translateY(-2px);
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .tanks {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 15px;
+            border-radius: 4px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.12);
+        }
+
+        .card-img-wrapper {
+            overflow: hidden;
+            height: 200px;
+            margin-bottom: 15px;
+            background: #dcded6;
+        }
+
+        .card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+
+        .card:hover img {
+            transform: scale(1.06);
+        }
+
+        .card h3 {
+            margin: 0 0 5px 0;
+        }
+
+        .card .country {
+            color: #414e38;
+            font-weight: bold;
+            font-size: 14px;
+            margin: 0 0 10px 0;
+        }
+
+        .card .desc {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.4;
+            margin-bottom: 15px;
+        }
+
+        .specs-mini {
+            font-size: 13px;
+            color: #444;
+            background: #f4f5f0;
+            padding: 8px 10px;
+            border-radius: 3px;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        button {
+            background: #414e38;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            border-radius: 3px;
+            width: 100%;
+            font-size: 14px;
+            transition: background 0.3s ease, transform 0.1s ease;
+        }
+
+        button:hover {
+            background: #303c2d;
+        }
+
+        button:active {
+            transform: scale(0.96);
+        }
+
+        .about {
+            background: white;
+            padding: 30px;
+            margin-top: 40px;
+            border-radius: 4px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        footer {
+            background: #303c2d;
+            color: white;
+            text-align: center;
+            padding: 25px;
+        }
+
+        /* Стили модального окна */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal.show {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 6px;
+            max-width: 550px;
+            width: 90%;
+            position: relative;
+            transform: translateY(-20px);
+            transition: transform 0.3s ease;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.25);
+        }
+
+        .modal.show .modal-content {
+            transform: translateY(0);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #777;
+        }
+
+        .close-btn:hover {
+            color: #000;
+        }
+
+        .modal-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .modal-table td {
+            padding: 8px 10px;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+
+        .modal-table td:first-child {
+            font-weight: bold;
+            color: #414e38;
+            width: 45%;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h2>TANK ARCHIVE</h2>
+    <nav>
+        <a href="#">Главная</a>
+        <a href="#catalog">Каталог</a>
+        <a href="#about">О сайте</a>
+    </nav>
+</header>
+
+<div class="banner">
+    <h1>Мир танков</h1>
+    <p>История легендарной бронетехники</p>
+    <a href="#catalog">Смотреть каталог</a>
+</div>
+
+<main class="container">
+    <h2 id="catalog">Каталог танков</h2>
+    <div class="tanks">
+        <!-- Т-34 -->
+        <div class="card">
+            <div>
+                <div class="card-img-wrapper">
+                    <img src="https://wikimedia.org" alt="Т-34">
+                </div>
+                <h3>Т-34</h3>
+                <p class="country">СССР • 1940 г.</p>
+                <p class="desc">Легендарный советский средний танк периода Второй мировой войны, оказавший огромное влияние на мировое танкостроение.</p>
+                <div class="specs-mini">
+                    <strong>Орудие:</strong> 76,2-мм Ф-34<br>
+                    <strong>Масса:</strong> 26,5 т | <strong>Скорость:</strong> 54 км/ч
+                </div>
+            </div>
+            <button onclick="openModal('t34')">Подробнее</button>
+        </div>
+
+        <!-- Tiger I -->
+        <div class="card">
+            <div>
+                <div class="card-img-wrapper">
+                    <img src="https://wikimedia.org" alt="Tiger I">
+                </div>
+                <h3>Tiger I</h3>
+                <p class="country">Германия • 1942 г.</p>
+                <p class="desc">Немецкий тяжёлый танк, отличавшийся мощным 88-мм орудием и толстой лобовой бронёй.</p>
+                <div class="specs-mini">
+                    <strong>Орудие:</strong> 88-мм KwK 36<br>
+                    <strong>Масса:</strong> 57 т | <strong>Скорость:</strong> 45 км/ч
+                </div>
+            </div>
+            <button onclick="openModal('tiger')">Подробнее</button>
+        </div>
+
+        <!-- M4 Sherman -->
+        <div class="card">
+            <div>
+                <div class="card-img-wrapper">
+                    <img src="https://wikimedia.org" alt="Sherman">
+                </div>
+                <h3>M4 Sherman</h3>
+                <p class="country">США • 1942 г.</p>
+                <p class="desc">Основной американский средний танк Второй мировой, известный своей надёжностью и массовостью выпуска.</p>
+                <div class="specs-mini">
+                    <strong>Орудие:</strong> 75-мм M3<br>
+                    <strong>Масса:</strong> 30,3 т | <strong>Скорость:</strong> 48 км/ч
+                </div>
+            </div>
+            <button onclick="openModal('sherman')">Подробнее</button>
+        </div>
+
+        <!-- Leopard 2 -->
+        <div class="card">
+            <div>
+                <div class="card-img-wrapper">
+                    <img src="https://wikimedia.org" alt="Leopard 2">
+                </div>
+                <h3>Leopard 2</h3>
+                <p class="country">Германия • 1979 г.</p>
+                <p class="desc">Современный немецкий основной боевой танк, состоящий на вооружении многих армий Европы.</p>
+                <div class="specs-mini">
+                    <strong>Орудие:</strong> 120-мм Rh-120<br>
+                    <strong>Масса:</strong> 62 т | <strong>Скорость:</strong> 68 км/ч
+                </div>
+            </div>
+            <button onclick="openModal('leopard')">Подробнее</button>
+        </div>
+
+        <!-- M1 Abrams -->
+        <div class="card">
+            <div>
+                <div class="card-img-wrapper">
+                    <img src="https://wikimedia.org" alt="M1 Abrams">
+                </div>
+                <h3>M1 Abrams</h3>
+                <p class="country">США • 1980 г.</p>
+                <p class="desc">Основной боевой танк США, оснащённый газотурбинным двигателем и многослойной композитной бронёй.</p>
+                <div class="specs-mini">
+                    <strong>Орудие:</strong> 120-мм M256<br>
+                    <strong>Масса:</strong> 62,5 т | <strong>Скорость:</strong> 67 км/ч
+                </div>
+            </div>
+            <button onclick="openModal('abrams')">Подробнее</button>
+        </div>
+
+        <!-- Т-34-85 -->
+        <div class="card">
+            <div>
+                <div class="card-img-wrapper">
+                    <img src="https://wikimedia.org" alt="Т-34-85">
+                </div>
+                <h3>Т-34-85</h3>
+                <p class="country">СССР • 1944 г.</p>
+                <p class="desc">Глубокая модернизация Т-34 с новой трёхместной башней и мощной 85-мм пушкой для борьбы с тяжёлыми танками.</p>
+                <div class="specs-mini">
+                    <strong>Орудие:</strong> 85-мм ЗИС-С-53<br>
+                    <strong>Масса:</strong> 32 т | <strong>Скорость:</strong> 55 км/ч
+                </div>
+            </div>
+            <button onclick="openModal('t3485')">Подробнее</button>
+        </div>
+    </div>
+
+    <div class="about" id="about">
+        <h2>О нашем сайте</h2>
+        <p>
+            Tank Archive — каталог исторической и современной бронетехники разных стран мира. Здесь собраны ключевые характеристики и история создания самых известных боевых машин XX и XXI веков.
+        </p>
+    </div>
+</main>
+
+<footer>
+    Tank Archive © 2026
+</footer>
+
+<!-- Модальное окно -->
+<div id="tankModal" class="modal" onclick="closeModalOnBg(event)">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal()">&times;</span>
+        <h2 id="modalTitle" style="margin-top: 0;">Название танка</h2>
+        <p id="modalHistory" style="color: #555; line-height: 1.5; font-size: 14px;"></p>
+        <table class="modal-table" id="modalSpecs"></table>
+    </div>
+</div>
+
+<script>
+    const tanksData = {
+        t34: {
+            title: "Т-34 (образца 1941 года)",
+            history: "Разработан в Харькове под руководством М. И. Кошкина. Сочетал в себе рациональные углы наклона брони, дизельный двигатель В-2 и высокую проходимость, что сделало его самым массовым танком Второй мировой войны.",
+            specs: [
+                ["Страна", "СССР"],
+                ["Годы выпуска", "1940–1944"],
+                ["Экипаж", "4 человека"],
+                ["Боевая масса", "26,5 т"],
+                ["Вооружение", "76,2-мм пушка Ф-34, два 7,62-мм пулемёта ДТ"],
+                ["Двигатель", "Дизельный В-2-34, 500 л.с."],
+                ["Макс. скорость", "54 км/ч"]
+            ]
+        },
+        tiger: {
+            title: "Pz.Kpfw. VI «Tiger I»",
+            history: "Впервые вступил в бой в августе 1942 года под Ленинградом. Обладал феноменальной для своего времени огневой мощью и бронированием, однако был сложен и дорог в производстве и ремонте.",
+            specs: [
+                ["Страна", "Германия"],
+                ["Годы выпуска", "1942–1944"],
+                ["Экипаж", "5 человек"],
+                ["Боевая масса", "57 т"],
+                ["Вооружение", "88-мм пушка KwK 36, два 7,92-мм пулемёта MG-34"],
+                ["Двигатель", "Бензиновый Maybach HL230, 700 л.с."],
+                ["Макс. скорость", "45 км/ч"]
+            ]
+        },
+        sherman: {
+            title: "M4 Sherman",
+            history: "Назван в честь американского генерала Гражданской войны Уильяма Шермана. Поставлялся по ленд-лизу в СССР и Великобританию. Отличался высоким комфортом для экипажа и гироскопическим стабилизатором орудия.",
+            specs: [
+                ["Страна", "США"],
+                ["Годы выпуска", "1942–1945"],
+                ["Экипаж", "5 человек"],
+                ["Боевая масса", "30,3 т"],
+                ["Вооружение", "75-мм пушка M3, 12,7-мм и два 7,62-мм пулемёта"],
+                ["Двигатель", "400–500 л.с. (в зависимости от модификации)"],
+                ["Макс. скорость", "48 км/ч"]
+            ]
+        },
+        leopard: {
+            title: "Leopard 2 (модификация A5/A6)",
+            history: "Разработан компанией Krauss-Maffei в 1970-х годах. В модификации A5 получил характерную клиновидную дополнительную броню башни, значительно повысившую защиту от кумулятивных и подкалиберных снарядов.",
+            specs: [
+                ["Страна", "Германия"],
+                ["На вооружении", "с 1979 года"],
+                ["Экипаж", "4 человека"],
+                ["Боевая масса", "62–62,5 т"],
+                ["Вооружение", "120-мм гладкоствольная пушка Rheinmetall Rh-120"],
+                ["Двигатель", "Дизельный MTU MB 873, 1500 л.с."],
+                ["Макс. скорость", "68 км/ч"]
+            ]
+        },
+        abrams: {
+            title: "M1A1 / M1A2 Abrams",
+            history: "Назван в честь генерала Крейтона Абрамса. Главная особенность танка — многотопливный газотурбинный двигатель мощностью 1500 л.с. и композитная броня «Чобхэм» с урановыми вставками в поздних версиях.",
+            specs: [
+                ["Страна", "США"],
+                ["На вооружении", "с 1980 года"],
+                ["Экипаж", "4 человека"],
+                ["Боевая масса", "57,1–62,5 т"],
+                ["Вооружение", "120-мм гладкоствольная пушка M256, три пулемёта"],
+                ["Двигатель", "Газотурбинный Honeywell AGT1500, 1500 л.с."],
+                ["Макс. скорость", "67 км/ч"]
+            ]
+        },
+        t3485: {
+            title: "Т-34-85",
+            history: "Принят на вооружение в январе 1944 года. Установка новой литой башни позволила разместить 85-мм пушку и выделить командиру отдельное место с командирской башенкой, освободив его от обязанностей наводчика.",
+            specs: [
+                ["Страна", "СССР"],
+                ["Годы выпуска", "1944–1950"],
+                ["Экипаж", "5 человек"],
+                ["Боевая масса", "32 т"],
+                ["Вооружение", "85-мм пушка ЗИС-С-53, два 7,62-мм пулемёта ДТ"],
+                ["Двигатель", "Дизельный В-2-34, 500 л.с."],
+                ["Макс. скорость", "55 км/ч"]
+            ]
+        }
+    };
+
+    const modal = document.getElementById('tankModal');
+
+    function openModal(tankKey) {
+        const data = tanksData[tankKey];
+        document.getElementById('modalTitle').textContent = data.title;
+        document.getElementById('modalHistory').textContent = data.history;
+
+        const table = document.getElementById('modalSpecs');
+        table.innerHTML = data.specs.map(row => `<tr><td>${row[0]}</td><td>${row[1]}</td></tr>`).join('');
+
+        modal.style.display = 'flex';
+        setTimeout(() => modal.classList.add('show'), 10);
+    }
+
+    function closeModal() {
+        modal.classList.remove('show');
+        setTimeout(() => modal.style.display = 'none', 300);
+    }
+
+    function closeModalOnBg(event) {
+        if (event.target === modal) {
+            closeModal();
+        }
+    }
+</script>
+
+</body>
+</html>
